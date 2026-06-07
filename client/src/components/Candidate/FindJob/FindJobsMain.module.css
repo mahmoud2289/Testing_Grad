@@ -1,0 +1,1150 @@
+/* FindJobs Main - S.Hirey Theme */
+
+.findJobsMain {
+    padding: 2rem 0;
+}
+
+/* Error Banner */
+.errorBanner {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--border-radius-lg);
+    margin-bottom: 1.5rem;
+    color: #f87171;
+    font-size: 0.9rem;
+    animation: slideInDown 0.3s ease-out;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.errorIcon {
+    flex-shrink: 0;
+    font-size: 1.25rem;
+}
+
+.errorBanner span {
+    flex: 1;
+}
+
+.errorClose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    transition: background 0.2s;
+}
+
+.errorClose:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+/* Page Header */
+.pageHeader {
+    margin-bottom: 2rem;
+    animation: fadeInDown 0.6s ease-out;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pageTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+}
+
+.titleIcon {
+    color: var(--color-primary);
+    font-size: 1.75rem;
+    filter: drop-shadow(0 0 10px var(--color-accent-glow));
+}
+
+.pageSubtitle {
+    color: var(--color-text-secondary);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Tabs */
+.tabsWrapper {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    margin-bottom: -1px;
+}
+
+.tab:hover {
+    color: var(--color-primary-light);
+}
+
+.tab.activeTab {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.tabBadge {
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--border-radius-full);
+    min-width: 20px;
+    text-align: center;
+}
+
+/* Jobs List */
+.jobsList {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease-out;
+}
+
+.jobsList.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Job Card */
+.jobCard {
+    background: var(--color-background-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    padding: 1.5rem;
+    transition: all var(--transition-normal);
+    animation: slideInUp 0.5s ease-out both;
+    position: relative;
+}
+
+.jobNumber {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: white;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    z-index: 1;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.jobCard:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 10px 40px rgba(139, 92, 246, 0.1);
+    transform: translateY(-2px);
+}
+
+.jobMain {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.jobContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.jobHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.jobTitle {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-primary-light);
+    margin: 0;
+    cursor: pointer;
+    transition: color var(--transition-normal);
+}
+
+.jobTitle:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.jobBadges {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge {
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--border-radius-full);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.typeBadge {
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--color-primary-light);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.modeBadge {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.companyInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.companyName {
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    margin-top: 0.25rem;
+}
+
+.separator {
+    color: var(--color-text-muted);
+}
+
+.location {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.location svg {
+    font-size: 0.85rem;
+}
+
+.jobMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.metaItem {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+}
+
+.metaItem svg {
+    color: var(--color-primary-light);
+    font-size: 0.9rem;
+}
+
+.jobDescription {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin: 0.5rem 0;
+}
+
+.skillsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.skill {
+    padding: 0.35rem 0.75rem;
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--border-radius-md);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    transition: all var(--transition-normal);
+}
+
+.skill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-light);
+}
+
+.moreSkills {
+    padding: 0.35rem 0.75rem;
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: var(--border-radius-md);
+    font-size: 0.8rem;
+    color: var(--color-primary-light);
+    font-weight: 600;
+}
+
+/* Benefits Row */
+.benefitsRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.benefit {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.65rem;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--border-radius-md);
+    font-size: 0.75rem;
+    color: #10b981;
+    font-weight: 500;
+}
+
+.benefit svg {
+    font-size: 0.7rem;
+}
+
+/* Status Badge */
+.statusBadge {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #10b981 !important;
+    text-transform: capitalize;
+}
+
+.postedTime {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: #10b981;
+    margin-top: 0.25rem;
+}
+
+.postedTime svg {
+    font-size: 0.85rem;
+}
+
+/* Company Logo */
+.jobLogo {
+    flex-shrink: 0;
+}
+
+.jobLogo img {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--border-radius-lg);
+    object-fit: contain;
+    background: var(--color-background-tertiary);
+    padding: 0.5rem;
+}
+
+.logoPlaceholder {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--border-radius-lg);
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: white;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+}
+
+/* Job Actions */
+.jobActions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.actionBtn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.actionBtn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-light);
+    background: rgba(139, 92, 246, 0.05);
+}
+
+.actionBtn.saved {
+    background: rgba(139, 92, 246, 0.1);
+    border-color: var(--color-primary);
+    color: var(--color-primary-light);
+}
+
+.actionBtn.saved svg {
+    fill: currentColor;
+}
+
+.applyBtn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    background: var(--gradient-primary);
+    border: none;
+    border-radius: var(--border-radius-md);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: auto;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+    transition: all var(--transition-normal);
+}
+
+.applyBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+}
+
+/* Loading State */
+.loadingState {
+    padding: 4rem 2rem;
+    text-align: center;
+    background: var(--gradient-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.loadingState p {
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.loadingSpinner {
+    font-size: 2rem;
+    color: var(--color-primary);
+    animation: spin 1s linear infinite;
+}
+
+.tabLoader {
+    font-size: 0.875rem;
+    animation: spin 1s linear infinite;
+    margin-left: 0.5rem;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Empty State */
+.emptyState {
+    padding: 4rem 2rem;
+    text-align: center;
+    background: var(--gradient-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+}
+
+.emptyIcon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: var(--gradient-primary);
+    border-radius: var(--border-radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    box-shadow: var(--shadow-glow);
+}
+
+.emptyState h3 {
+    font-size: 1.25rem;
+    color: var(--color-text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.emptyState p {
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .pageTitle {
+        font-size: 1.5rem;
+    }
+
+    .jobMain {
+        flex-direction: column-reverse;
+        gap: 1rem;
+    }
+
+    .jobLogo {
+        align-self: flex-start;
+    }
+
+    .jobHeader {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .jobActions {
+        flex-wrap: wrap;
+    }
+
+    .applyBtn {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+
+    .tabsWrapper {
+        overflow-x: auto;
+    }
+
+    .tab {
+        padding: 0.75rem 1rem;
+        white-space: nowrap;
+    }
+}
+
+/* Apply Button States */
+.applyBtn.applying {
+    opacity: 0.8;
+    cursor: not-allowed;
+}
+
+.applySpinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==================== Success Modal ==================== */
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: overlayFadeIn 0.3s ease;
+    padding: 1rem;
+}
+
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.successModal {
+    background: var(--gradient-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-2xl);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    overflow: hidden;
+    animation: modalSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: var(--shadow-card);
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.successModal::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--border-radius-2xl);
+    padding: 1px;
+    background: var(--gradient-primary);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Modal Close Button */
+.modalClose {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-full);
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    z-index: 10;
+}
+
+.modalClose:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    color: #ef4444;
+    transform: rotate(90deg);
+}
+
+/* Modal Particles */
+.modalParticles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.modalParticle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    animation: particleExplode 1s ease-out forwards;
+    animation-delay: var(--delay);
+}
+
+@keyframes particleExplode {
+    0% {
+        transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-150px);
+        opacity: 0;
+    }
+}
+
+/* Success Icon */
+.successIconWrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.successIconRing {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    padding: 4px;
+    background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7);
+    animation: ringPulse 2s ease-in-out infinite, iconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes iconPop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes ringPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 20px rgba(16, 185, 129, 0);
+    }
+}
+
+.successIconInner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--color-background-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.successCheckIcon {
+    font-size: 3rem;
+    color: #10b981;
+    animation: checkDraw 0.5s ease 0.3s both;
+}
+
+@keyframes checkDraw {
+    from {
+        opacity: 0;
+        transform: scale(0.5) rotate(-10deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.successIconGlow {
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #34d399);
+    filter: blur(50px);
+    opacity: 0.3;
+    animation: glowPulse 2s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.1);
+    }
+}
+
+/* Success Content */
+.successContent {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.successTitle {
+    font-size: 1.75rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #10b981, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 0.75rem;
+    animation: titleSlide 0.5s ease 0.2s both;
+}
+
+@keyframes titleSlide {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.successJobTitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary-light);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 0 0 1rem;
+    animation: titleSlide 0.5s ease 0.3s both;
+}
+
+.successJobTitle svg {
+    font-size: 1rem;
+    opacity: 0.7;
+}
+
+.successMessage {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+    animation: titleSlide 0.5s ease 0.4s both;
+}
+
+/* Success Steps */
+.successSteps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    animation: stepsSlide 0.5s ease 0.5s both;
+}
+
+@keyframes stepsSlide {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.successStep {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    position: relative;
+    transition: all var(--transition-normal);
+}
+
+.successStep.stepCompleted {
+    border-color: rgba(16, 185, 129, 0.3);
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.successStep.stepPending {
+    border-color: var(--color-primary);
+    background: rgba(139, 92, 246, 0.05);
+}
+
+.successStep.stepUpcoming {
+    opacity: 0.6;
+}
+
+.stepIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.stepCompleted .stepIcon {
+    background: linear-gradient(135deg, #10b981, #34d399);
+    color: white;
+}
+
+.stepPending .stepIcon {
+    background: var(--gradient-primary);
+    color: white;
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.stepUpcoming .stepIcon {
+    background: var(--color-background-secondary);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+}
+
+.stepContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.stepTitle {
+    font-weight: 600;
+    color: var(--color-text-primary);
+    font-size: 0.9rem;
+}
+
+.stepStatus {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.stepCompleted .stepStatus {
+    color: #10b981;
+}
+
+.stepPending .stepStatus {
+    color: var(--color-primary);
+}
+
+.stepCheck {
+    color: #10b981;
+    font-size: 1.25rem;
+}
+
+.stepPulse {
+    width: 12px;
+    height: 12px;
+    background: var(--color-primary);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.2);
+    }
+}
+
+/* Success Info Box */
+.successInfo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: var(--border-radius-lg);
+    color: var(--color-primary-light);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    animation: infoSlide 0.5s ease 0.6s both;
+}
+
+@keyframes infoSlide {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.infoIcon {
+    font-size: 1.1rem;
+    animation: iconPulse 2s ease-in-out infinite;
+}
+
+/* Success Button */
+.successBtn {
+    width: 100%;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #10b981, #34d399);
+    border: none;
+    border-radius: var(--border-radius-lg);
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all var(--transition-normal);
+    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+    animation: btnSlide 0.5s ease 0.7s both;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes btnSlide {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.successBtn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s ease;
+}
+
+.successBtn:hover::before {
+    left: 100%;
+}
+
+.successBtn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 50px rgba(16, 185, 129, 0.4);
+}
+
+.successBtn:active {
+    transform: translateY(-1px);
+}
+
+.successBtn svg {
+    font-size: 1.25rem;
+}
+
+/* Modal Responsive */
+@media (max-width: 520px) {
+    .successModal {
+        padding: 2rem 1.5rem;
+        margin: 1rem;
+    }
+
+    .successTitle {
+        font-size: 1.5rem;
+    }
+
+    .successIconRing {
+        width: 80px;
+        height: 80px;
+    }
+
+    .successCheckIcon {
+        font-size: 2.5rem;
+    }
+
+    .successStep {
+        padding: 0.75rem;
+    }
+
+    .stepIcon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+}

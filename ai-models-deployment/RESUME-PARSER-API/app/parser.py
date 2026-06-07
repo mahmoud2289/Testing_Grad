@@ -1,0 +1,852 @@
+import fitz  # PyMuPDF
+import docx2txt
+import spacy
+import re
+import json
+from transformers import AutoTokenizer, AutoModelForTokenClassification
+import torch
+import numpy as np
+from pathlib import Path
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple
+import phonenumbers
+from fuzzywuzzy import fuzz
+import logging
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+class ModelCache:
+    # caching for model to avoid reloading
+    _instance = None
+    _models = {}
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    def get_spacy_model(self):
+        if 'spacy' not in self._models:
+            try:
+                self._models['spacy'] = spacy.load("en_core_web_sm")
+                logger.info("Loaded spaCy model")
+            except OSError:
+                logger.info("Downloading spaCy model")
+                import os
+                os.system("python -m spacy download en_core_web_sm")
+                self._models['spacy'] = spacy.load("en_core_web_sm")
+        return self._models['spacy']
+
+    def get_ner_model(self):
+        if 'ner_tokenizer' not in self._models:
+            model_name = "yashpwr/resume-ner-bert-v2"
+            self._models['ner_tokenizer'] = AutoTokenizer.from_pretrained(model_name)
+            self._models['ner_model'] = AutoModelForTokenClassification.from_pretrained(model_name)
+            logger.info("Loaded NER model")
+        return self._models['ner_tokenizer'], self._models['ner_model']
+
+class ResumeParser:
+    def __init__(self):
+        self.model_cache = ModelCache()
+        self.nlp = self.model_cache.get_spacy_model()
+        self.tokenizer, self.model = self.model_cache.get_ner_model()
+
+        self.section_headers = {
+            'education': ['education', 'academic', 'qualification', 'degree', 'university', 'college'],
+            'experience': ['experience', 'employment', 'work history', 'professional experience',
+                          'work experience', 'career history', 'professional background'],
+            'skills': ['skills', 'technical skills', 'competencies', 'expertise', 'technologies',
+                      'technical competencies', 'core competencies', 'tech stack'],
+            'projects': ['projects', 'project experience', 'personal projects', 'key projects'],
+            'certifications': ['certifications', 'certificates', 'licenses', 'credentials'],
+            'summary': ['summary', 'profile', 'objective', 'about', 'introduction', 'professional summary'],
+            'awards': ['awards', 'honors', 'achievements', 'recognition', 'accomplishments'],
+            'publications': ['publications', 'research', 'papers', 'articles'],
+            'languages': ['languages', 'language proficiency', 'spoken languages']
+        }
+
+        # Entities to exclude from NER output (excluding Companies worked at)
+        self.excluded_entity_types = {
+            'Email Address',
+            'Phone',
+            'Degree',
+            'Name',
+            'Companies worked at'
+        }
+
+        # Date patterns (excluding phone numbers)
+        self.date_patterns = [
+            r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b',
+            r'\b\d{1,2}/\d{4}\b',
+            r'\b(19|20)\d{2}\b',
+            r'\b(Present|Current|Now|Ongoing)\b'
+        ]
+
+    def extract_text_from_pdf(self, pdf_path: Path) -> str:
+        try:
+            doc = fitz.open(pdf_path)
+            text = ""
+            for page in doc:
+                text += page.get_text("text")
+            doc.close()
+
+            if not text.strip():
+                logger.warning(f"No text extracted from {pdf_path}")
+                return ""
+
+            return text
+        except Exception as e:
+            logger.error(f"Error extracting text from PDF: {e}")
+            raise ValueError(f"Failed to extract text from PDF: {str(e)}")
+
+    def extract_text_from_docx(self, docx_path: Path) -> str:
+        try:
+            text = docx2txt.process(str(docx_path))
+            if not text.strip():
+                logger.warning(f"No text extracted from {docx_path}")
+                return ""
+            return text
+        except Exception as e:
+            logger.error(f"Error extracting text from DOCX: {e}")
+            raise ValueError(f"Failed to extract text from DOCX: {str(e)}")
+
+    def clean_and_preprocess(self, text: str) -> Dict:
+        if not text:
+            return {
+                'original_text': '',
+                'processed_tokens': [],
+                'original_tokens': []
+            }
+
+        try:
+            doc = self.nlp(text)
+            text = re.sub(r'\s+', ' ', text).strip()
+
+            processed_tokens = []
+            original_tokens = []
+
+            for token in doc:
+                original_tokens.append(token.text)
+                if not token.is_stop and not token.is_punct and token.text.strip():
+                    processed_tokens.append(token.lemma_.lower())
+
+            return {
+                'original_text': text,
+                'processed_tokens': processed_tokens,
+                'original_tokens': original_tokens
+            }
+        except Exception as e:
+            logger.error(f"Error in preprocessing: {e}")
+            return {
+                'original_text': text,
+                'processed_tokens': [],
+                'original_tokens': []
+            }
+
+    def normalize_phone(self, phone: str) -> Optional[str]:
+        try:
+            parsed = phonenumbers.parse(phone, "US")
+            if phonenumbers.is_valid_number(parsed):
+                return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
+        except:
+            pass
+        return phone
+
+    def extract_location(self, text: str) -> Optional[str]:
+        location_pattern = r'\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*),\s*([A-Z]{2}|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\b'
+
+        lines = text.split('\n')[:10]  # Check first 10 lines
+        for line in lines:
+            match = re.search(location_pattern, line)
+            if match:
+                # Verify it's not part of an address with numbers
+                if not re.search(r'\d{3,}', line):
+                    return match.group(0)
+        return None
+
+    def extract_website(self, text: str) -> Optional[str]:
+        # Pattern for personal websites (not LinkedIn/GitHub)
+        website_pattern = r'(?:https?://)?(?:www\.)?([a-zA-Z0-9-]+\.(?:com|net|org|io|dev|me))(?:/[^\s]*)?'
+
+        lines = text.split('\n')[:15]
+        for line in lines:
+            # Skip if it's LinkedIn or GitHub
+            if 'linkedin.com' in line.lower() or 'github.com' in line.lower():
+                continue
+
+            match = re.search(website_pattern, line, re.IGNORECASE)
+            if match:
+                url = match.group(0)
+                # Make sure it has http/https
+                if not url.startswith('http'):
+                    url = 'https://' + url if url.startswith('www') else url
+                return url
+        return None
+
+    def extract_name(self, text: str) -> Optional[str]:
+        try:
+            lines = [line.strip() for line in text.split('\n') if line.strip()]
+            first_lines = '\n'.join(lines[:3])
+            doc = self.nlp(first_lines)
+
+            for ent in doc.ents:
+                if ent.label_ == "PERSON":
+                    name = ent.text.strip()
+                    if 2 <= len(name.split()) <= 4 and len(name) < 50:
+                        if '\n' not in name and '@' not in name and ':' not in name:
+                            return name
+
+            for line in lines[:5]:
+                if any(marker in line.lower() for marker in ['email', 'phone', '@', 'http', 'linkedin']):
+                    continue
+
+                words = line.split()
+                if 2 <= len(words) <= 4:
+                    if all(w[0].isupper() for w in words if w and w[0].isalpha()):
+                        if not re.search(r'[@\d:;]', line):
+                            return line
+
+            if lines and len(lines[0]) < 50 and not re.search(r'[@:]', lines[0]):
+                return lines[0]
+
+            return None
+        except Exception as e:
+            logger.error(f"Error extracting name: {e}")
+            return None
+
+    def extract_contact_info(self, text: str) -> Dict:
+        contact_info = {}
+
+        # Email
+        email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+        emails = re.findall(email_pattern, text)
+        contact_info['email'] = emails[0] if emails else None
+        contact_info['email_confidence'] = 1.0 if emails else 0.0
+
+        # Phone
+        phone_pattern = r'(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})'
+        phones = re.findall(phone_pattern, text)
+        if phones:
+            contact_info['phone'] = self.normalize_phone(phones[0])
+            contact_info['phone_confidence'] = 0.9
+        else:
+            contact_info['phone'] = None
+            contact_info['phone_confidence'] = 0.0
+
+        # LinkedIn
+        linkedin_pattern = r'(?:https?://)?(?:www\.)?linkedin\.com/in/[\w-]+'
+        linkedin = re.findall(linkedin_pattern, text, re.IGNORECASE)
+        contact_info['linkedin'] = linkedin[0] if linkedin else None
+
+        # GitHub
+        github_pattern = r'(?:https?://)?(?:www\.)?github\.com/[\w-]+'
+        github = re.findall(github_pattern, text, re.IGNORECASE)
+        contact_info['github'] = github[0] if github else None
+
+        # Location
+        contact_info['location'] = self.extract_location(text)
+
+        # Website
+        contact_info['website'] = self.extract_website(text)
+
+        # Name
+        contact_info['name'] = self.extract_name(text)
+        contact_info['name_confidence'] = 0.8 if contact_info['name'] else 0.0
+
+        return contact_info
+
+    def extract_dates(self, text: str) -> List[Dict]:
+        dates = []
+        seen_positions = set()
+
+        for pattern in self.date_patterns:
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+            for match in matches:
+                date_text = match.group()
+                position = match.start()
+
+                if position in seen_positions:
+                    continue
+
+                if date_text.isdigit():
+                    year = int(date_text)
+                    if not (1950 <= year <= 2030):
+                        continue
+
+                dates.append({
+                    'text': date_text,
+                    'position': position
+                })
+                seen_positions.add(position)
+
+        return dates
+
+    def extract_gpa(self, text: str) -> Optional[float]:
+        gpa_patterns = [
+            r'GPA[:\s]*(\d+\.\d+)',
+            r'Grade[:\s]*(\d+\.\d+)',
+            r'(\d+\.\d+)\s*/\s*4\.0',
+            r'(\d+\.\d+)\s*/\s*5\.0'
+        ]
+        for pattern in gpa_patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                try:
+                    gpa = float(match.group(1))
+                    if 0 <= gpa <= 5.0:
+                        return gpa
+                except:
+                    pass
+        return None
+
+    def extract_honors(self, text: str) -> Optional[str]:
+        # Extract honors like summa cum laude, magna cum laude, cum laude
+        honors_pattern = r'\b(summa cum laude|magna cum laude|cum laude)\b'
+        match = re.search(honors_pattern, text, re.IGNORECASE)
+        if match:
+            return match.group(0)
+        return None
+
+    def split_education_entries(self, education_text: str) -> List[Dict]:
+        # Split multiple education entries that are on the same line or paragraph
+        entries = []
+
+        # Split by university/college names or degree patterns
+        # Look for patterns like "B.S. in", "M.S. in", "Ph.D. in", etc.
+        degree_pattern = r'((?:B\.?(?:S\.?|A\.?|Eng\.?|Tech\.?)|M\.?(?:S\.?|A\.?|Eng\.?)|Ph\.?D\.?)\s+in\s+[^,\n]+(?:,\s*[^,\(]+(?:\([^\)]+\))?)?(?:,\s*GPA[^,\n]+)?)'
+
+        matches = list(re.finditer(degree_pattern, education_text, re.IGNORECASE))
+
+        if len(matches) > 1:
+            # Multiple degrees found
+            for match in matches:
+                entry_text = match.group(0).strip()
+                entry = {'text': entry_text}
+
+                # Extract dates
+                dates = self.extract_dates(entry_text)
+                if dates:
+                    entry['dates'] = [d['text'] for d in dates]
+
+                # Extract GPA
+                gpa = self.extract_gpa(entry_text)
+                if gpa:
+                    entry['gpa'] = gpa
+
+                # Extract honors
+                honors = self.extract_honors(entry_text)
+                if honors:
+                    entry['honors'] = honors
+
+                entries.append(entry)
+        else:
+            # Single entry or no clear pattern
+            entry = {'text': education_text.strip()}
+            dates = self.extract_dates(education_text)
+            if dates:
+                entry['dates'] = [d['text'] for d in dates]
+
+            gpa = self.extract_gpa(education_text)
+            if gpa:
+                entry['gpa'] = gpa
+
+            honors = self.extract_honors(education_text)
+            if honors:
+                entry['honors'] = honors
+
+            entries.append(entry)
+
+        return entries
+
+    def parse_skills(self, skills_text: str) -> List[str]:
+        # Parse skills section into individual skills
+        separators = r'[,;|•]'
+        skills = re.split(separators, skills_text)
+
+        parsed_skills = []
+        for skill in skills:
+            skill = skill.strip()
+            skill = re.sub(r'^[\-\*\d\.]+\s*', '', skill).strip()
+            skill = re.sub(r'\s+', ' ', skill).strip()
+
+            if not skill:
+                continue
+
+            if 1 <= len(skill) <= 50:
+                parsed_skills.append(skill)
+
+        return parsed_skills
+
+    def extract_company_from_title(self, title_text: str) -> Optional[str]:
+
+        # Pattern: "Title at Company"
+        at_pattern = r'\s+at\s+([A-Z][A-Za-z0-9\s&\-\.]+?)(?:\s*\(|\s*$)'
+        match = re.search(at_pattern, title_text)
+        if match:
+            company = match.group(1).strip()
+            # Remove trailing punctuation
+            company = re.sub(r'[,\.\-]+$', '', company).strip()
+            return company
+        return None
+
+    def extract_responsibilities_from_text(self, text: str) -> List[str]:
+        # Extract individual responsibilities from experience text
+        responsibilities = []
+
+        # Split by newlines first
+        lines = text.split('\n')
+
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+
+            # Skip if it looks like a job title with dates
+            if re.search(r'\d{4}', line) and re.search(r'(at|@)\s+[A-Z]', line):
+                continue
+
+            # Remove bullet points
+            line = re.sub(r'^[\-\*•]\s*', '', line).strip()
+
+            # Check if it starts with an action verb (likely a responsibility)
+            action_verbs = r'^(Developed|Designed|Built|Created|Implemented|Managed|Led|Collaborated|Optimized|Reduced|Increased|Migrated|Architected|Established|Conducted|Presented|Published|Deployed|Mentored|Facilitated|Analyzed|Resolved|Drove|Defined|Integrated|Improved|Grew|Automated|Configured|Monitored)'
+
+            if re.match(action_verbs, line, re.IGNORECASE) or len(line) > 30:
+                responsibilities.append(line)
+
+        return responsibilities
+
+    def group_experience_entries(self, experience_items: List[Dict]) -> List[Dict]:
+        grouped = []
+        current_job = None
+
+        for item in experience_items:
+            text = item['text'].strip()
+            has_dates = 'dates' in item and item['dates']
+
+            # Check if this line is a job title
+            is_job_title = (
+                has_dates or
+                re.search(r'\bat\b.*\(?\d{4}', text, re.IGNORECASE) or
+                re.search(r'(engineer|developer|manager|analyst|scientist|designer|lead|senior|principal|architect|director)\s+at\s+\w+', text, re.IGNORECASE)
+            )
+
+            # Check if it's a responsibility
+            is_responsibility = re.match(r'^(Developed|Designed|Built|Created|Implemented|Managed|Led|Collaborated|Optimized|Reduced|Increased|Migrated)', text, re.IGNORECASE)
+
+            if is_job_title and not is_responsibility:
+                # Save previous job
+                if current_job:
+                    grouped.append(current_job)
+
+                # Extract company from title
+                company = self.extract_company_from_title(text)
+
+                # Start new job
+                current_job = {
+                    'title': text,
+                    'dates': item.get('dates', []),
+                    'responsibilities': [],
+                    'company': company
+                }
+            elif current_job:
+                # Extract responsibilities from the text
+                responsibilities = self.extract_responsibilities_from_text(text)
+                current_job['responsibilities'].extend(responsibilities)
+            elif not current_job and not is_job_title:
+                # Orphan text - might contain responsibilities
+                grouped.append({
+                    'title': text,
+                    'dates': item.get('dates', []),
+                    'responsibilities': [],
+                    'company': None
+                })
+
+        # Don't forget the last job
+        if current_job:
+            grouped.append(current_job)
+
+        return grouped
+
+    def validate_entity(self, label: str, text: str) -> bool:
+        text = text.strip()
+
+        if label in self.excluded_entity_types:
+            return False
+
+        if len(text) < 2 or len(text) > 100:
+            return False
+
+        if label == "Skills":
+            if len(text.split()) > 15:
+                return False
+            if re.search(r'\b(developed|designed|built|created|worked|using|with)\b', text.lower()):
+                return False
+            return True
+
+        elif label == "Designation":
+            if len(text.split()) > 10:
+                return False
+            if re.match(r'^(developed|designed|built|created|managed)', text, re.IGNORECASE):
+                return False
+            return True
+
+        elif label == "College Name":
+            if len(text.split()) > 10:
+                return False
+            return True
+
+        elif label == "Graduation Year":
+            year_match = re.search(r'(19|20)\d{2}', text)
+            if year_match:
+                year = int(year_match.group())
+                return 1950 <= year <= 2030
+            return False
+
+        return True
+
+    def extract_entities_with_ner(self, text: str, confidence_threshold: float = 0.45) -> Dict:
+        if not text:
+            return {}
+
+        max_length = 512
+        stride = 128
+        all_entities = []
+        text_len = len(text)
+
+        try:
+            for chunk_start in range(0, text_len, max_length - stride):
+                chunk = text[chunk_start: chunk_start + max_length]
+                inputs = self.tokenizer(
+                    chunk,
+                    return_tensors="pt",
+                    truncation=True,
+                    max_length=max_length,
+                    padding=True,
+                    return_offsets_mapping=True
+                )
+                offset_mapping = inputs.pop("offset_mapping")[0].tolist()
+
+                with torch.no_grad():
+                    outputs = self.model(**inputs)
+                    logits = outputs.logits
+                    preds = torch.argmax(logits, dim=2)[0]
+                    probs = torch.softmax(logits, dim=2)[0]
+
+                current_entity = None
+
+                for i, pred_id in enumerate(preds):
+                    start_off, end_off = offset_mapping[i]
+                    if start_off == 0 and end_off == 0:
+                        continue
+
+                    label = self.model.config.id2label[pred_id.item()]
+                    confidence = probs[i][pred_id].item()
+
+                    if label.startswith("B-"):
+                        if current_entity and current_entity['avg_confidence'] >= confidence_threshold:
+                            ent_text = chunk[current_entity['start']: current_entity['end']]
+                            all_entities.append({
+                                'label': current_entity['label'],
+                                'text': ent_text,
+                                'confidence': float(current_entity['avg_confidence'])
+                            })
+                        current_entity = {
+                            'label': label[2:],
+                            'start': start_off,
+                            'end': end_off,
+                            'confidences': [confidence],
+                            'avg_confidence': confidence
+                        }
+                    elif label.startswith("I-") and current_entity:
+                        if label[2:] == current_entity['label']:
+                            current_entity['end'] = end_off
+                            current_entity['confidences'].append(confidence)
+                            current_entity['avg_confidence'] = float(np.mean(current_entity['confidences']))
+                    else:
+                        if current_entity and current_entity['avg_confidence'] >= confidence_threshold:
+                            ent_text = chunk[current_entity['start']: current_entity['end']]
+                            all_entities.append({
+                                'label': current_entity['label'],
+                                'text': ent_text,
+                                'confidence': float(current_entity['avg_confidence'])
+                            })
+                        current_entity = None
+
+                if current_entity and current_entity['avg_confidence'] >= confidence_threshold:
+                    ent_text = chunk[current_entity['start']: current_entity['end']]
+                    all_entities.append({
+                        'label': current_entity['label'],
+                        'text': ent_text,
+                        'confidence': float(current_entity['avg_confidence'])
+                    })
+
+            # Deduplicate and group entities with validation
+            dedup = {}
+            for ent in all_entities:
+                key = (ent['label'], ent['text'].strip())
+                if not key[1]:
+                    continue
+
+                if not self.validate_entity(key[0], key[1]):
+                    continue
+
+                if key not in dedup or ent['confidence'] > dedup[key]['confidence']:
+                    dedup[key] = {'label': ent['label'], 'text': ent['text'].strip(), 'confidence': ent['confidence']}
+
+            grouped_entities = {}
+            for v in dedup.values():
+                grouped_entities.setdefault(v['label'], []).append({
+                    'text': v['text'],
+                    'confidence': v['confidence']
+                })
+
+            return grouped_entities
+        except Exception as e:
+            logger.error(f"Error in NER extraction: {e}")
+            return {}
+
+    def fuzzy_match_section(self, line: str, threshold: int = 80) -> Optional[str]:
+        line_lower = line.lower().strip()
+
+        for section_type, keywords in self.section_headers.items():
+            for keyword in keywords:
+                ratio = fuzz.ratio(line_lower, keyword)
+                if ratio >= threshold:
+                    return section_type
+        return None
+
+    def segment_sections(self, text: str, contact_info: Dict) -> Dict:
+        lines = text.split('\n')
+        sections = {}
+        current_section = 'other'
+        current_content = []
+
+        # Build set of values to skip
+        skip_values = set()
+        for key, value in contact_info.items():
+            if value and isinstance(value, str):
+                skip_values.add(value)
+                if ':' in value:
+                    skip_values.add(value.split(':', 1)[1].strip())
+
+        for line in lines:
+            stripped = line.strip()
+            if not stripped:
+                continue
+
+            # Skip contact info lines
+            if any(skip_val in line for skip_val in skip_values):
+                continue
+
+            if re.match(r'^(email|phone|linkedin|github):\s*$', stripped, re.IGNORECASE):
+                continue
+
+            # Try exact match first
+            section_found = False
+            for section_type, keywords in self.section_headers.items():
+                pattern = r'^\s*(?:' + '|'.join(re.escape(k) for k in keywords) + r')\s*:?\s*$'
+                if re.match(pattern, line, re.IGNORECASE):
+                    if current_content:
+                        sections.setdefault(current_section, []).append('\n'.join(current_content).strip())
+                    current_section = section_type
+                    current_content = []
+                    section_found = True
+                    break
+
+            # Try fuzzy match
+            if not section_found and len(stripped.split()) <= 3:
+                fuzzy_section = self.fuzzy_match_section(stripped)
+                if fuzzy_section:
+                    if current_content:
+                        sections.setdefault(current_section, []).append('\n'.join(current_content).strip())
+                    current_section = fuzzy_section
+                    current_content = []
+                    section_found = True
+
+            if not section_found:
+                current_content.append(line)
+
+        if current_content:
+            sections.setdefault(current_section, []).append('\n'.join(current_content).strip())
+
+        # Structure sections better
+        structured_sections = {}
+        for sec, contents in sections.items():
+            structured_sections[sec] = []
+            for block in contents:
+                if sec == 'education':
+                    # Split multiple education entries
+                    education_entries = self.split_education_entries(block)
+                    structured_sections[sec].extend(education_entries)
+                elif sec == 'experience':
+                    # Keep line structure for experience
+                    items = [line.strip() for line in block.split('\n') if line.strip()]
+                    for item in items:
+                        clean_item = re.sub(r'^[•\-\*]\s*', '', item).strip()
+                        if clean_item:
+                            dates = self.extract_dates(clean_item)
+                            entry = {'text': clean_item}
+                            if dates:
+                                entry['dates'] = [d['text'] for d in dates]
+                            structured_sections[sec].append(entry)
+                else:
+                    # Other sections
+                    items = [i.strip() for i in re.split(r'\n(?=[•\-\*]|\d+\.)', block) if i.strip()]
+                    for item in items:
+                        clean_item = re.sub(r'^[•\-\*]\s*', '', item).strip()
+                        if clean_item:
+                            dates = self.extract_dates(clean_item)
+                            entry = {'text': clean_item}
+                            if dates:
+                                entry['dates'] = [d['text'] for d in dates]
+
+                            if sec == 'skills':
+                                individual_skills = self.parse_skills(clean_item)
+                                if individual_skills:
+                                    entry['parsed_skills'] = individual_skills
+
+                            structured_sections[sec].append(entry)
+
+        # Group experience entries
+        if 'experience' in structured_sections:
+            structured_sections['experience'] = self.group_experience_entries(
+                structured_sections['experience']
+            )
+
+        return structured_sections
+
+    def calculate_years_of_experience(self, sections: Dict) -> float:
+        if 'experience' not in sections:
+            return 0.0
+
+        total_months = 0
+        current_year = datetime.now().year
+
+        for entry in sections['experience']:
+            dates = entry.get('dates', [])
+
+            if len(dates) >= 2:
+                try:
+                    start_match = re.search(r'(19|20)\d{2}', dates[0])
+                    if not start_match:
+                        continue
+                    start_year = int(start_match.group())
+
+                    if 'present' in dates[-1].lower() or 'current' in dates[-1].lower():
+                        end_year = current_year
+                    else:
+                        end_match = re.search(r'(19|20)\d{2}', dates[-1])
+                        if not end_match:
+                            continue
+                        end_year = int(end_match.group())
+
+                    total_months += (end_year - start_year) * 12
+                except Exception as e:
+                    logger.debug(f"Could not parse dates: {dates}, error: {e}")
+                    pass
+
+        return round(total_months / 12, 1)
+
+    def generate_summary_stats(self, structured_resume: Dict) -> Dict:
+        stats = {}
+
+        sections = structured_resume.get('sections', {})
+
+        stats['years_of_experience'] = self.calculate_years_of_experience(sections)
+
+        # Count items in each section
+        stats['education_count'] = len(sections.get('education', []))
+        stats['experience_count'] = len(sections.get('experience', []))
+        #stats['certifications_count'] = len(sections.get('certifications', []))
+        #stats['projects_count'] = len(sections.get('projects', []))
+
+        # Companies worked for (same as experience count)
+        stats['companies_worked_for'] = stats['experience_count']
+
+        # Skills count
+        skills_section = sections.get('skills', [])
+        if skills_section:
+            total_skills = 0
+            for skill_entry in skills_section:
+                if 'parsed_skills' in skill_entry:
+                    total_skills += len(skill_entry['parsed_skills'])
+            stats['skills_count'] = total_skills
+        else:
+            stats['skills_count'] = 0
+
+        # Check completeness
+        stats['has_email'] = structured_resume['contact_info'].get('email') is not None
+        stats['has_phone'] = structured_resume['contact_info'].get('phone') is not None
+        stats['has_linkedin'] = structured_resume['contact_info'].get('linkedin') is not None
+        stats['has_github'] = structured_resume['contact_info'].get('github') is not None
+
+        # Completeness score (0-100)
+        completeness_factors = [
+            stats['has_email'],
+            stats['has_phone'],
+            stats['education_count'] > 0,
+            stats['experience_count'] > 0,
+            stats['skills_count'] > 0,
+            structured_resume['contact_info'].get('name') is not None
+        ]
+        stats['completeness_score'] = round((sum(completeness_factors) / len(completeness_factors)) * 100, 1)
+
+        return stats
+
+    def parse_resume(self, file_path: str, confidence_threshold: float = 0.45) -> Dict:
+        # Parse a single resume file
+        file_path = Path(file_path)
+
+        try:
+            if not file_path.exists():
+                raise FileNotFoundError(f"File not found: {file_path}")
+
+            logger.info(f"Parsing resume: {file_path.name}")
+
+            # Extract text based on file type
+            if file_path.suffix.lower() == '.pdf':
+                raw_text = self.extract_text_from_pdf(file_path)
+            elif file_path.suffix.lower() in ['.docx', '.doc']:
+                raw_text = self.extract_text_from_docx(file_path)
+            elif file_path.suffix.lower() == '.txt':
+                raw_text = file_path.read_text(encoding='utf-8')
+            else:
+                raise ValueError(f"Unsupported file format: {file_path.suffix}")
+
+            if not raw_text.strip():
+                raise ValueError("No text could be extracted from the file")
+
+            # Process resume
+            preprocessed = self.clean_and_preprocess(raw_text)
+            contact_info = self.extract_contact_info(raw_text)
+            entities = self.extract_entities_with_ner(raw_text, confidence_threshold)
+            sections = self.segment_sections(raw_text, contact_info)
+
+            # Build structured resume (entities are extracted but NOT included in output)
+            structured_resume = {
+                'file_name': file_path.name,
+                'contact_info': contact_info,
+                'sections': sections,
+                'processed': True,
+                'metadata': {
+                    'total_tokens': len(preprocessed['processed_tokens']),
+                    'timestamp': datetime.now().isoformat()
+                }
+            }
+
+            # Add summary statistics (includes years_of_experience)
+            structured_resume['summary_stats'] = self.generate_summary_stats(structured_resume)
+
+            logger.info(f"Successfully parsed resume: {file_path.name}")
+            return structured_resume
+
+        except Exception as e:
+            logger.error(f"Error parsing resume {file_path.name}: {e}", exc_info=True)
+            return {
+                'file_name': file_path.name,
+                'error': str(e),
+                'processed': False
+            }

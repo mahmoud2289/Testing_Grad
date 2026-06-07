@@ -1,0 +1,83 @@
+/* Button Base Styles - S.Hirey Dark Theme */
+.default, .primary, .secondary {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Primary Button (Sign Up) */
+.primary {
+  background: var(--gradient-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--shadow-button);
+}
+
+.primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.primary:hover::before {
+  left: 100%;
+}
+
+.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+}
+
+.primary:active {
+  transform: translateY(-1px);
+}
+
+/* Secondary Button (Log In) */
+.secondary {
+  background: transparent;
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.secondary:hover {
+  background: var(--color-background-tertiary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+}
+
+/* Default Button */
+.default {
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+
+.default:hover {
+  background: var(--color-background-tertiary);
+  border-color: var(--color-primary);
+  color: var(--color-text-primary);
+}
+
+/* Focus states for accessibility */
+.default:focus, .primary:focus, .secondary:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

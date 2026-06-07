@@ -1,0 +1,224 @@
+.addQuestionIntro {
+  min-height: 100vh;
+  background: radial-gradient(circle at 22% 0%, var(--color-accent-glow), transparent 40%), var(--color-background);
+}
+
+.contentWrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 2.25rem;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fadeUp 0.45s ease forwards;
+}
+
+.breadcrumbs a {
+  color: var(--color-primary-light);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-primary);
+}
+
+.breadcrumbs span:last-child {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.introSentence h1 {
+  margin: 0.85rem 0 0;
+  color: var(--color-text-primary);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  line-height: 1.1;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.55s ease 0.08s forwards;
+}
+
+.introSentence p {
+  margin: 0.85rem 0 0;
+  color: var(--color-text-secondary);
+  max-width: 780px;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.55s ease 0.16s forwards;
+}
+
+.addQuestionIntro :global(.footer) {
+  background: transparent;
+}
+
+.cardsGrid {
+  margin-top: 1.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.cardsGrid > * {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: cardIn 0.5s ease forwards;
+}
+
+.cardsGrid > *:nth-child(1) {
+  animation-delay: 0.24s;
+}
+
+.cardsGrid > *:nth-child(2) {
+  animation-delay: 0.32s;
+}
+
+.assistantBox {
+  margin-top: 1.5rem;
+  border: 1px solid rgba(82, 108, 153, 0.2);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 31, 56, 0.8), rgba(12, 24, 45, 0.85));
+  padding: 1rem 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.assistantInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.assistantIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #8bb7ff;
+  background: rgba(58, 130, 255, 0.15);
+}
+
+.assistantInfo h3 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #f8fbff;
+}
+
+.assistantInfo p {
+  margin: 0.15rem 0 0;
+  color: #90a8c8;
+  font-size: 1rem;
+}
+
+.assistantBtn {
+  border: none;
+  background: #ffffff;
+  color: #0e1d38;
+  border-radius: 10px;
+  padding: 0.65rem 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.assistantBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(4, 11, 24, 0.25);
+}
+
+.pageFooter {
+  margin-top: 0.5rem;
+  border-top: 1px solid rgba(82, 108, 153, 0.2);
+  padding: 1.1rem 1rem 1.35rem;
+  text-align: center;
+}
+
+.pageFooter h4 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.6rem;
+}
+
+.footerLinks {
+  margin-top: 0.55rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.footerLinks a {
+  font-size: 0.85rem;
+  color: #8ea5c6;
+  text-decoration: none;
+}
+
+.pageFooter p {
+  margin: 0.55rem 0 0;
+  color: #6e85a8;
+  font-size: 0.8rem;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 860px) {
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .assistantBox {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .assistantBtn {
+    width: 100%;
+  }
+
+  .footerLinks {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breadcrumbs,
+  .introSentence h1,
+  .introSentence p,
+  .cardsGrid > *,
+  .assistantBtn {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}

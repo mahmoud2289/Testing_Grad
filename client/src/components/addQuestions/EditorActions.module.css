@@ -1,0 +1,25 @@
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 0.95rem;
+}
+
+.actions button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.55rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.secondary {
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+}
+
+.primary {
+  background: var(--gradient-primary);
+  color: var(--color-text-primary);
+}

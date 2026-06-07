@@ -1,0 +1,795 @@
+/* OTP Page Styles - S.Hirey Modern Theme */
+
+.otpContainer {
+    min-height: 100vh;
+    background: var(--color-background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background gradient */
+.otpContainer::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+        radial-gradient(circle at 30% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 70% 30%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.08) 0%, transparent 50%);
+    animation: gradientFloat 25s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.otpContainer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238b5cf6' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+@keyframes gradientFloat {
+    0%, 100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+    }
+    25% {
+        transform: translate(3%, 3%) rotate(2deg) scale(1.02);
+    }
+    50% {
+        transform: translate(0, 5%) rotate(0deg) scale(1);
+    }
+    75% {
+        transform: translate(-3%, 3%) rotate(-2deg) scale(1.02);
+    }
+}
+
+/* Floating Particles */
+.particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    left: var(--x);
+    bottom: -10px;
+    opacity: 0.6;
+    animation: floatUp var(--duration) ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+.particle::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    background: inherit;
+    border-radius: 50%;
+    filter: blur(8px);
+    opacity: 0.4;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.6;
+    }
+    90% {
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(-100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Main Card */
+.otpCard {
+    background: var(--gradient-card);
+    border-radius: var(--border-radius-2xl);
+    box-shadow: var(--shadow-card);
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--color-border);
+    animation: cardSlideIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1;
+    overflow: hidden;
+}
+
+.otpCard::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--border-radius-2xl);
+    padding: 1px;
+    background: var(--gradient-primary);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    opacity: 0.4;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.otpCard:hover::before {
+    opacity: 0.6;
+}
+
+.otpCard.verified {
+    pointer-events: none;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Success Overlay */
+.successOverlay {
+    position: absolute;
+    inset: 0;
+    background: var(--color-background-card);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    animation: fadeIn 0.3s ease;
+}
+
+.successOverlay h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 1rem 0 0.5rem;
+    animation: slideUp 0.5s ease 0.3s both;
+}
+
+.successOverlay p {
+    color: var(--color-text-secondary);
+    animation: slideUp 0.5s ease 0.4s both;
+}
+
+.successIcon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #10b981, #34d399);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: successPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 40px rgba(16, 185, 129, 0.4);
+}
+
+.successIcon svg {
+    font-size: 2.5rem;
+    color: white;
+    animation: checkDraw 0.4s ease 0.3s both;
+}
+
+@keyframes successPop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes checkDraw {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Back Button */
+.backButton {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-full);
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    z-index: 5;
+}
+
+.backButton:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-light);
+    transform: translateX(-4px);
+}
+
+.backButton svg {
+    font-size: 1rem;
+    transition: transform var(--transition-normal);
+}
+
+.backButton:hover svg {
+    transform: translateX(-2px);
+}
+
+/* Header Section */
+.header {
+    text-align: center;
+    margin-bottom: 2rem;
+    margin-top: 1rem;
+}
+
+.iconWrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.iconRing {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    padding: 3px;
+    background: var(--gradient-primary);
+    animation: ringPulse 3s ease-in-out infinite;
+}
+
+.iconInner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--color-background-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shieldIcon {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+.iconGlow {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    background: var(--gradient-primary);
+    filter: blur(40px);
+    opacity: 0.3;
+    animation: glowPulse 3s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes ringPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 15px rgba(139, 92, 246, 0);
+    }
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes glowPulse {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.1);
+    }
+}
+
+.title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.02em;
+    animation: titleFade 0.6s ease 0.2s both;
+}
+
+@keyframes titleFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.subtitle {
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+    animation: subtitleFade 0.6s ease 0.3s both;
+}
+
+@keyframes subtitleFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.email {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.6rem 1rem;
+    background: var(--color-background-tertiary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary-light);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.email svg {
+    font-size: 1rem;
+    opacity: 0.7;
+}
+
+/* OTP Input Section */
+.otpSection {
+    margin-bottom: 1.5rem;
+    animation: sectionFade 0.6s ease 0.4s both;
+}
+
+@keyframes sectionFade {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.otpInputs {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.inputWrapper {
+    position: relative;
+    width: 52px;
+    height: 64px;
+}
+
+.otpInput {
+    width: 100%;
+    height: 100%;
+    background: var(--color-background-tertiary);
+    border: 2px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    transition: all var(--transition-normal);
+    caret-color: var(--color-primary);
+}
+
+.otpInput:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: var(--color-background-secondary);
+}
+
+.inputWrapper.focused .otpInput {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+}
+
+.inputWrapper.filled .otpInput {
+    border-color: var(--color-primary-light);
+    background: rgba(139, 92, 246, 0.1);
+}
+
+.inputHighlight {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+    transition: width var(--transition-normal);
+}
+
+.inputWrapper.focused .inputHighlight {
+    width: 60%;
+}
+
+.inputWrapper.filled .inputHighlight {
+    width: 80%;
+}
+
+/* Error Message */
+.errorMessage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--border-radius-lg);
+    color: #ef4444;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-10px); }
+    80% { transform: translateX(10px); }
+}
+
+/* Progress Bar */
+.progressBar {
+    width: 100%;
+    height: 4px;
+    background: var(--color-background-tertiary);
+    border-radius: var(--border-radius-full);
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: var(--border-radius-full);
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+}
+
+/* Verify Button */
+.verifyButton {
+    width: 100%;
+    padding: 1rem 2rem;
+    background: var(--gradient-primary);
+    border: none;
+    border-radius: var(--border-radius-lg);
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all var(--transition-normal);
+    box-shadow: var(--shadow-button);
+    position: relative;
+    overflow: hidden;
+    animation: buttonFade 0.6s ease 0.5s both;
+}
+
+@keyframes buttonFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.verifyButton::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s ease;
+}
+
+.verifyButton:hover:not(:disabled)::before {
+    left: 100%;
+}
+
+.verifyButton:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(139, 92, 246, 0.5);
+}
+
+.verifyButton:active:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.verifyButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.verifyButton svg {
+    font-size: 1.25rem;
+}
+
+.verifyButton.loading {
+    pointer-events: none;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Resend Section */
+.resendSection {
+    margin-top: 1.75rem;
+    text-align: center;
+    animation: resendFade 0.6s ease 0.6s both;
+}
+
+@keyframes resendFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.resendText {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+}
+
+.resendButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--border-radius-full);
+    color: var(--color-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.resendButton:hover {
+    background: rgba(139, 92, 246, 0.1);
+    transform: scale(1.05);
+}
+
+.resendButton svg {
+    font-size: 1rem;
+    transition: transform var(--transition-normal);
+}
+
+.resendButton:hover svg {
+    transform: rotate(180deg);
+}
+
+/* Timer */
+.timerWrapper {
+    display: flex;
+    justify-content: center;
+}
+
+.timerCircle {
+    position: relative;
+    width: 50px;
+    height: 50px;
+}
+
+.timerCircle svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+}
+
+.timerBg {
+    fill: none;
+    stroke: var(--color-background-tertiary);
+    stroke-width: 3;
+}
+
+.timerProgress {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dasharray 1s linear;
+}
+
+.timerText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+/* Security Note */
+.securityNote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding: 0.75rem 1rem;
+    background: rgba(139, 92, 246, 0.05);
+    border-radius: var(--border-radius-lg);
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    animation: noteFade 0.6s ease 0.7s both;
+}
+
+@keyframes noteFade {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.securityIcon {
+    color: var(--color-primary);
+    font-size: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 520px) {
+    .otpCard {
+        padding: 2rem 1.5rem;
+        margin: 1rem;
+    }
+
+    .title {
+        font-size: 1.75rem;
+    }
+
+    .otpInputs {
+        gap: 0.5rem;
+    }
+
+    .inputWrapper {
+        width: 44px;
+        height: 56px;
+    }
+
+    .otpInput {
+        font-size: 1.5rem;
+    }
+
+    .iconRing {
+        width: 70px;
+        height: 70px;
+    }
+
+    .shieldIcon {
+        font-size: 2rem;
+    }
+
+    .backButton {
+        top: 1rem;
+        left: 1rem;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+    }
+}

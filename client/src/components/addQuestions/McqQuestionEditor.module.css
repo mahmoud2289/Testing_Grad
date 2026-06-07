@@ -1,0 +1,194 @@
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-background-card);
+  padding: 0.95rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.header h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 2rem;
+}
+
+.header p {
+  margin: 0.18rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.headerActions button {
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.discardBtn {
+  background: transparent;
+  color: var(--color-text-secondary);
+  padding: 0.55rem 0.7rem;
+}
+
+.saveBtn {
+  background: var(--gradient-primary);
+  color: var(--color-text-primary);
+  padding: 0.58rem 1rem;
+}
+
+.section {
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-secondary);
+  border-radius: 11px;
+  padding: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--color-primary-light);
+  font-weight: 700;
+}
+
+.promptInput {
+  width: 100%;
+  min-height: 108px;
+  resize: none;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  padding: 0.8rem;
+  outline: none;
+  font-size: 0.95rem;
+}
+
+.promptInput::placeholder,
+.optionRow input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.optionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.optionRow {
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-tertiary);
+  border-radius: 10px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.7rem;
+}
+
+.radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+}
+
+.radioInput {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--color-primary-light);
+}
+
+.optionKey {
+  color: var(--color-primary-light);
+  font-weight: 700;
+  width: 16px;
+}
+
+.optionRow input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 0.94rem;
+}
+
+.answerPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.answerChip {
+  min-width: 46px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background-tertiary);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.answerChipActive {
+  border-color: var(--color-primary-light);
+  background: rgba(96, 165, 250, 0.14);
+  color: var(--color-text-primary);
+}
+
+.footerFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.footerFields label span {
+  display: block;
+  margin-bottom: 0.45rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+}
+
+.footerFields select,
+.footerFields input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background-tertiary);
+  color: var(--color-text-primary);
+  min-height: 42px;
+  padding: 0 0.65rem;
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

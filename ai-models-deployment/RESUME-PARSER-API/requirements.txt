@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pymupdf
+python-docx
+docx2txt
+spacy==3.8.11
+transformers==4.57.2
+torch==2.9.0+cpu
+numpy
+phonenumbers
+fuzzywuzzy
+python-Levenshtein

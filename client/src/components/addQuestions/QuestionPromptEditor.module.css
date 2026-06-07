@@ -1,0 +1,55 @@
+.editorCard {
+  border: 1px solid var(--color-border);
+  background: var(--color-background-card);
+  border-radius: 14px;
+  padding: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 470px;
+}
+
+.label {
+  margin: 0;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.07em;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+.textArea {
+  margin-top: 0.7rem;
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  border-radius: 12px;
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  padding: 1.05rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.textArea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.toolbar button {
+ display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-background-tertiary);
+  color: var(--color-text-secondary);
+}

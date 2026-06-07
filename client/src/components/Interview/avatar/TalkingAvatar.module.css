@@ -1,0 +1,132 @@
+.avatarCard {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(11, 27, 38, 0.98), rgba(19, 48, 63, 0.95));
+  box-shadow: 0 18px 40px rgba(6, 18, 28, 0.35);
+}
+
+.avatarStage {
+  position: relative;
+  min-height: 300px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.08), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.1), transparent 40%),
+    linear-gradient(180deg, #0f2736, #0a1a25);
+  overflow: hidden;
+}
+
+.shadow {
+  position: absolute;
+  width: 180px;
+  height: 34px;
+  border-radius: 50%;
+  bottom: 40px;
+  background: rgba(0, 0, 0, 0.35);
+  filter: blur(4px);
+}
+
+.head {
+  position: relative;
+  width: 180px;
+  height: 220px;
+  border-radius: 45% 45% 44% 44%;
+  background: linear-gradient(180deg, #f0c9a4, #e2ae83);
+  border: 2px solid rgba(122, 74, 42, 0.25);
+  transform: translateY(4px);
+  transition: transform 140ms ease;
+}
+
+.talking {
+  animation: bob 280ms ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from { transform: translateY(4px); }
+  to { transform: translateY(1px); }
+}
+
+.hair {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 74px;
+  border-radius: 46% 46% 40% 40%;
+  background: linear-gradient(180deg, #1e1d1d, #3a2b1f);
+}
+
+.eyes {
+  position: absolute;
+  top: 86px;
+  left: 34px;
+  right: 34px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.eye {
+  width: 20px;
+  height: 12px;
+  border-radius: 12px;
+  background: #1e1f25;
+}
+
+.nose {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(176, 112, 70, 0.3);
+}
+
+.jaw {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  transition: transform 80ms linear;
+}
+
+.mouth {
+  width: 58px;
+  height: 18px;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(180deg, #4f1313, #220b0b);
+  transform-origin: top center;
+  transition: transform 80ms linear;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #eff7ff;
+}
+
+.meta h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.badgeTalking {
+  background: rgba(16, 185, 129, 0.28);
+}

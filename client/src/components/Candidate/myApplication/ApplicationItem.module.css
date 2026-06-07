@@ -1,0 +1,350 @@
+/* ApplicationItem - S.Hirey Dark Theme */
+.card {
+	background: var(--gradient-card);
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-xl);
+	padding: 1.5rem;
+	box-shadow: var(--shadow-card);
+	display: grid;
+	gap: 1.25rem;
+	animation: fadeUp 0.4s ease forwards;
+}
+
+@keyframes fadeUp {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+	display: flex;
+	justify-content: space-between;
+	gap: 1.25rem;
+}
+
+.jobTitle {
+	margin: 0;
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--color-text-primary);
+}
+
+.jobMeta {
+	margin: 0.4rem 0 0;
+	color: var(--color-text-secondary);
+	font-size: 0.95rem;
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.separator {
+	color: var(--color-border);
+}
+
+.headerRight {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.5rem;
+}
+
+.appliedOn {
+	color: var(--color-text-muted);
+	font-size: 0.9rem;
+}
+
+.statusBadge {
+	padding: 0.4rem 0.85rem;
+	border-radius: 999px;
+	font-weight: 700;
+	font-size: 0.85rem;
+}
+
+.default {
+	background: rgba(139, 92, 246, 0.18);
+	color: var(--color-primary-light);
+}
+
+.pending {
+	background: rgba(251, 191, 36, 0.2);
+	color: #fbbf24;
+}
+
+.accepted {
+	background: rgba(16, 185, 129, 0.18);
+	color: #34d399;
+}
+
+.offer {
+	background: rgba(99, 102, 241, 0.18);
+	color: #818cf8;
+}
+
+.hired {
+	background: rgba(16, 185, 129, 0.25);
+	color: #10b981;
+	font-weight: 600;
+}
+
+.rejected {
+	background: rgba(239, 68, 68, 0.18);
+	color: #f87171;
+}
+
+.progressSection {
+	margin-top: 4px;
+}
+
+.stepRow {
+	display: flex;
+	justify-content: space-between;
+	position: relative;
+}
+
+.stepItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 1;
+	position: relative;
+	gap: 12px;
+}
+
+.stepBullet {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--color-background-tertiary);
+	border: 3px solid var(--color-border);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-size: 16px;
+	z-index: 1;
+	position: relative;
+}
+
+.stepConnector {
+	position: absolute;
+	top: 16px;
+	left: calc(50% + 18px);
+	width: calc(100% - 36px);
+	height: 4px;
+	background: var(--color-border);
+	border-radius: 999px;
+	z-index: 0;
+}
+
+.stepLabel {
+	font-size: 0.85rem;
+	color: var(--color-text-muted);
+	text-align: center;
+}
+
+.completed {
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+}
+
+.current {
+	background: var(--color-background-secondary);
+	border-color: var(--color-primary);
+	color: var(--color-primary-light);
+}
+
+.stepBullet.current::after {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--color-primary);
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.upcoming {
+	background: var(--color-background-tertiary);
+	border-color: var(--color-border);
+	color: var(--color-text-muted);
+}
+
+.failed {
+	background: #f43f5e;
+	border-color: #f43f5e;
+}
+
+.stepConnector.completed,
+.stepConnector.current {
+	background: var(--color-primary);
+}
+
+.stepConnector.failed {
+	background: #f43f5e;
+}
+
+.summaryRow {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	gap: 1rem;
+	padding: 1rem;
+	background: var(--color-background-tertiary);
+	border-radius: var(--border-radius-lg);
+	border: 1px solid var(--color-border);
+}
+
+.metricCard {
+	text-align: center;
+}
+
+.metricLabel {
+	font-size: 0.85rem;
+	color: var(--color-text-muted);
+	margin: 0 0 0.35rem;
+}
+
+.metricValue {
+	margin: 0;
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: var(--color-text-primary);
+}
+
+.metricHighlight {
+	background: rgba(139, 92, 246, 0.12);
+	border-radius: var(--border-radius-lg);
+	padding: 0.75rem 0.5rem;
+}
+
+/* Rejection Banner */
+.rejectionBanner {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.875rem;
+	padding: 1rem 1.25rem;
+	background: rgba(239, 68, 68, 0.1);
+	border: 1px solid rgba(239, 68, 68, 0.25);
+	border-radius: var(--border-radius-lg);
+	animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+.rejectionIcon {
+	color: #f87171;
+	font-size: 1.25rem;
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.rejectionContent {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.rejectionTitle {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: #fca5a5;
+}
+
+.rejectionReason {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--color-text-secondary);
+	line-height: 1.5;
+}
+
+.rejectionScore {
+	margin: 0.5rem 0 0 0;
+	font-size: 0.85rem;
+	color: #f87171;
+	font-weight: 600;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.primaryButton,
+.secondaryButton,
+.ghostButton {
+	border-radius: var(--border-radius-lg);
+	font-weight: 700;
+	padding: 0.65rem 1.1rem;
+	cursor: pointer;
+	border: none;
+	transition: all var(--transition-normal);
+}
+
+.primaryButton {
+	background: var(--gradient-primary);
+	color: #ffffff;
+	box-shadow: var(--shadow-button);
+}
+
+.primaryButton:hover:not(.disabled) {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 30px rgba(139, 92, 246, 0.45);
+}
+
+.primaryButton.disabled {
+	background: var(--color-background-tertiary);
+	color: var(--color-text-muted);
+	cursor: not-allowed;
+	opacity: 0.7;
+	box-shadow: none;
+}
+
+.secondaryButton {
+	background: var(--color-background-tertiary);
+	color: var(--color-primary-light);
+	border: 1px solid var(--color-border);
+}
+
+.secondaryButton:hover {
+	border-color: var(--color-primary);
+}
+
+.ghostButton {
+	background: transparent;
+	color: var(--color-text-secondary);
+	border: 1px solid var(--color-border);
+}
+
+.ghostButton:hover {
+	border-color: var(--color-primary);
+	color: var(--color-primary-light);
+}
+
+@media (max-width: 768px) {
+	.header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.headerRight {
+		align-items: flex-start;
+	}
+
+	.stepRow {
+		gap: 16px;
+	}
+
+	.stepItem {
+		align-items: flex-start;
+	}
+
+	.stepConnector {
+		display: none;
+	}
+}

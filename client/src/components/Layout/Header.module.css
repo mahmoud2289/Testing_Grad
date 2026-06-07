@@ -1,0 +1,208 @@
+/* Header Styles - S.Hirey Theme System */
+.header {
+  background: var(--color-background-glass);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition: background var(--transition-normal), border-color var(--transition-normal);
+}
+
+/* Light theme header adjustments */
+[data-theme="light"] .header {
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(124, 58, 237, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+}
+
+/* Logo Styles */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.logoSvg {
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 0 15px var(--color-accent-glow));
+  transition: all var(--transition-normal);
+}
+
+.logo:hover .logoSvg {
+  filter: drop-shadow(0 0 25px var(--color-accent-glow));
+  transform: scale(1.05);
+}
+
+.logo h1 {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  filter: drop-shadow(0 0 20px var(--color-accent-glow));
+  transition: all var(--transition-normal);
+}
+
+.logo:hover h1 {
+  filter: drop-shadow(0 0 30px var(--color-accent-glow));
+}
+
+/* Navigation Styles */
+.nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.navList {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.navLink {
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all var(--transition-normal);
+  padding: 0.5rem 0;
+  position: relative;
+}
+
+.navLink::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  transition: width var(--transition-normal);
+  border-radius: 1px;
+}
+
+.navLink:hover {
+  color: var(--color-text-primary);
+}
+
+.navLink:hover::after {
+  width: 100%;
+}
+
+/* Auth Buttons Section */
+.authButtons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-list ul li 
+{
+    background: var(--gradient-primary);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 10px var(--color-accent-glow);
+}
+
+.profileSection .profile svg
+{
+  font-size: 30px;
+  cursor: pointer;
+  margin-right: 1rem;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-normal);
+}
+
+.profileSection .profile svg:hover
+{
+  color: var(--color-primary-light);
+  filter: drop-shadow(0 0 10px var(--color-accent-glow));
+}
+
+.profile:hover 
+{
+  color: var(--color-primary-light);
+}
+
+.profileSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profileIcon
+{
+  margin-left: 1rem;
+  position: relative;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-normal);
+}
+
+.profileIcon:hover 
+{
+  color: var(--color-primary-light);
+  filter: drop-shadow(0 0 10px var(--color-accent-glow));
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+    height: 64px;
+  }
+  
+  .logo h1 {
+    font-size: 1.35rem;
+  }
+  
+  .navList {
+    gap: 1.5rem;
+  }
+  
+  .navLink {
+    font-size: 0.875rem;
+  }
+  
+  .authButtons {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav {
+    display: none;
+  }
+  
+  .container {
+    justify-content: space-between;
+  }
+}

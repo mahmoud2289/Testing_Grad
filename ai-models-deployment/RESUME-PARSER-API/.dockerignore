@@ -1,0 +1,16 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+uploads/
+.cache/
+.idea/
+.vscode/
+*.pdf
+*.docx
+*.doc
+*.zip
+venv/
+*.pt
+*.bin
+hf_cache/

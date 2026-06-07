@@ -1,0 +1,91 @@
+/* IconList Dropdown - S.Hirey Dark Theme */
+.dropdown {
+	position: absolute;
+	top: 48px;
+	right: 0;
+	width: 220px;
+	background: var(--color-background-secondary);
+	border-radius: var(--border-radius-lg);
+	box-shadow: var(--shadow-card);
+	border: 1px solid var(--color-border);
+	padding: 0.75rem 0;
+	z-index: 200;
+	animation: dropDown 0.2s ease forwards;
+}
+
+@keyframes dropDown {
+	from { opacity: 0; transform: translateY(-8px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown::before {
+	content: "";
+	position: absolute;
+	top: -8px;
+	right: 24px;
+	width: 16px;
+	height: 16px;
+	background: var(--color-background-secondary);
+	transform: rotate(45deg);
+	border-left: 1px solid var(--color-border);
+	border-top: 1px solid var(--color-border);
+}
+
+.menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.menuItem {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 0.75rem 1.125rem;
+	text-decoration: none;
+	background: transparent;
+	border: none;
+	color: var(--color-text-secondary);
+	font-weight: 500;
+	font-size: 0.95rem;
+	text-align: left;
+	cursor: pointer;
+	transition: all var(--transition-normal);
+}
+
+.menuItem:hover {
+	background: linear-gradient(90deg, rgba(139, 92, 246, 0.18), rgba(139, 92, 246, 0.05));
+	color: var(--color-primary-light);
+	transform: translateX(2px);
+}
+
+.iconWrapper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: var(--border-radius-md);
+	background: rgba(139, 92, 246, 0.15);
+	color: var(--color-primary-light);
+	font-size: 1.05rem;
+	transition: all var(--transition-normal);
+}
+
+.menuItem:hover .iconWrapper {
+	background: var(--gradient-primary);
+	color: #ffffff;
+}
+
+.logout {
+	color: #f87171;
+}
+
+.logout:hover {
+	background: rgba(239, 68, 68, 0.18);
+	color: #ef4444;
+}

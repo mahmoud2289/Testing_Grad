@@ -1,0 +1,31 @@
+.loadingScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100vw;
+    background-color: #f8fafc;
+    gap: 1rem;
+}
+
+.spinner {
+    font-size: 3rem;
+    color: #6366f1;
+    animation: spin 1s linear infinite;
+}
+
+.loadingText {
+    font-size: 1.125rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -1,0 +1,171 @@
+/* Interview Layout & Sidebar Styles */
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  width: 280px;
+  min-height: 100vh;
+  background: var(--color-background-card);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+}
+
+.sidebarHeader {
+  margin-bottom: 2rem;
+}
+
+.sidebarTitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebarTitle::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--gradient-primary);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+/* Step Navigation */
+.stepNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.stepItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.stepItem:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.stepItem:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.stepItem.active {
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.stepItem.completed {
+  opacity: 0.7;
+}
+
+.stepIndicator {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background-tertiary);
+  border-radius: 10px;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.stepItem.active .stepIndicator {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+}
+
+.stepItem.completed .stepIndicator {
+  background: #10b981;
+  color: white;
+}
+
+.stepLabel {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: color 0.3s ease;
+}
+
+.stepItem.active .stepLabel {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.stepItem.completed .stepLabel {
+  color: var(--color-text-secondary);
+}
+
+.activeBar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 60%;
+  background: var(--gradient-primary);
+  border-radius: 0 4px 4px 0;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { 
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+}
+
+/* Sidebar Footer */
+.sidebarFooter {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.progressText {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.progressBar {
+  height: 6px;
+  background: var(--color-background-tertiary);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}

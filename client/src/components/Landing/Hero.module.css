@@ -1,0 +1,409 @@
+/* Hero Section Styles - S.Hirey Dark Theme */
+.hero {
+    background: var(--color-background);
+    padding: 0 0 6rem 0;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated background pattern */
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 60% 20%, rgba(192, 132, 252, 0.08) 0%, transparent 30%);
+    animation: heroBackground 15s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes heroBackground {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    min-height: 500px;
+}
+
+/* Text Section */
+.textSection {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 500px;
+    animation: fadeInUp 0.8s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.heading {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+    margin: 0 0 1.5rem 0;
+    letter-spacing: -0.03em;
+}
+
+.heading span {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtext {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--color-text-secondary);
+    margin: 0 0 2.5rem 0;
+    font-weight: 400;
+}
+
+.buttons {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Visual Section */
+.visualSection {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    animation: fadeInRight 0.8s ease-out 0.2s both;
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.gradientBox {
+    width: 500px;
+    height: 400px;
+    background: linear-gradient(135deg,
+            var(--color-primary) 0%,
+            #7c3aed 35%,
+            #a855f7 65%,
+            #c084fc 100%);
+    border-radius: var(--border-radius-2xl);
+    box-shadow:
+        0 25px 60px -12px rgba(139, 92, 246, 0.5),
+        0 0 80px rgba(139, 92, 246, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+    animation: boxFloat 6s ease-in-out infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Hero Logo Animation */
+.heroLogo {
+    width: 140px;
+    height: 140px;
+    z-index: 2;
+    animation: logoFloat 4s ease-in-out infinite, logoPulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes logoPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+}
+
+/* Animated rings around logo */
+.ringOuter {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    animation: ringExpand 3s ease-out infinite;
+}
+
+.ringInner {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: ringExpand 3s ease-out 1.5s infinite;
+}
+
+@keyframes ringExpand {
+    0% {
+        transform: scale(0.8);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes boxFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.gradientBox::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.3) 0%,
+            rgba(255, 255, 255, 0.1) 50%,
+            rgba(255, 255, 255, 0.05) 100%);
+    border-radius: var(--border-radius-2xl);
+}
+
+.gradientBox::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 25%,
+        rgba(255, 255, 255, 0.4) 50%,
+        rgba(255, 255, 255, 0.15) 75%,
+        transparent 100%
+    );
+    animation: wave 4s ease-in-out infinite;
+    border-radius: var(--border-radius-2xl);
+}
+
+@keyframes wave {
+    0% {
+        transform: translateX(-100%) skewX(-15deg);
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(100%) skewX(-15deg);
+        opacity: 0;
+    }
+}
+
+/* Additional floating particles animation */
+.gradientBox .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.gradientBox .particle:nth-child(1) {
+    top: 20%;
+    left: 20%;
+    animation-delay: 0s;
+}
+
+.gradientBox .particle:nth-child(2) {
+    top: 60%;
+    left: 80%;
+    animation-delay: 2s;
+}
+
+.gradientBox .particle:nth-child(3) {
+    top: 80%;
+    left: 30%;
+    animation-delay: 4s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px) scale(1);
+        opacity: 0.7;
+    }
+    50% {
+        transform: translateY(-20px) scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .content {
+        gap: 3rem;
+    }
+    
+    .gradientBox {
+        width: 450px;
+        height: 350px;
+    }
+}
+
+@media (max-width: 968px) {
+    .content {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        text-align: center;
+    }
+
+    .textSection {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .heading {
+        font-size: 2.75rem;
+    }
+
+    .gradientBox {
+        width: 400px;
+        height: 300px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        padding: 3rem 0 4rem 0;
+    }
+    
+    .gradientBox {
+        width: 350px;
+        height: 250px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        padding: 2rem 0 3rem 0;
+    }
+
+    .heading {
+        font-size: 2.25rem;
+        line-height: 1.2;
+    }
+
+    .subtext {
+        font-size: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .buttons {
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .gradientBox {
+        width: 300px;
+        height: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 1rem;
+    }
+
+    .heading {
+        font-size: 1.875rem;
+    }
+
+    .subtext {
+        font-size: 0.95rem;
+    }
+
+    .buttons {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .gradientBox {
+        width: 280px;
+        height: 180px;
+    }
+    
+    /* Adjust animation for smaller screens */
+    .gradientBox .particle {
+        width: 3px;
+        height: 3px;
+    }
+}
+
+@media (max-width: 375px) {
+    .gradientBox {
+        width: 260px;
+        height: 160px;
+    }
+    
+    .heading {
+        font-size: 1.75rem;
+    }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+    .gradientBox::after,
+    .gradientBox .particle {
+        animation: none;
+    }
+    
+    .gradientBox::after {
+        opacity: 0.3;
+        transform: translateX(0) skewX(0);
+    }
+}

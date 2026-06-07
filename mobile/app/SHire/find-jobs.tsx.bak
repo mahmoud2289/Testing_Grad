@@ -1,0 +1,475 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScreenContainer } from '../../components/ui/ScreenContainer';
+import { Card } from '../../components/ui/Card';
+import { useTheme } from '../../contexts/ThemeContext';
+import { Ionicons } from '@expo/vector-icons';
+import { apiService, Job } from '../../services/api';
+
+export default function FindJobsScreen() {
+  const { theme } = useTheme();
+  const router = useRouter();
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedType, setSelectedType] = useState<string>('all');
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  useEffect(() => {
+    filterJobs();
+  }, [searchQuery, selectedType, jobs]);
+
+  const fetchJobs = async () => {
+    try {
+      setLoading(true);
+      const fetchedJobs = await apiService.getJobs();
+      setJobs(fetchedJobs);
+      setFilteredJobs(fetchedJobs);
+    } catch (error) {
+      console.error('Failed to fetch jobs:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  const filterJobs = () => {
+    let filtered = jobs;
+
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (job) =>
+          job.jobTitle.toLowerCase().includes(query) ||
+          job.companyName.toLowerCase().includes(query) ||
+          job.location.toLowerCase().includes(query) ||
+          job.skills.some((skill) => skill.toLowerCase().includes(query))
+      );
+    }
+
+    // Filter by employment type
+    if (selectedType !== 'all') {
+      filtered = filtered.filter((job) => job.employmentType === selectedType);
+    }
+
+    setFilteredJobs(filtered);
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchJobs();
+  };
+
+  const handleJobPress = (jobId: string) => {
+    router.push(`/SHire/job-details/${jobId}`);
+  };
+
+  const employmentTypes = [
+    { label: 'All', value: 'all' },
+    { label: 'Full Time', value: 'fullTime' },
+    { label: 'Part Time', value: 'partTime' },
+    { label: 'Contract', value: 'contract' },
+    { label: 'Internship', value: 'internship' },
+  ];
+
+  const renderJobCard = (job: Job) => (
+    <TouchableOpacity
+      key={job._id}
+      onPress={() => handleJobPress(job._id)}
+      activeOpacity={0.7}
+    >
+      <Card
+        variant="elevated"
+        style={styles.jobCard}
+      >
+        <View style={styles.jobHeader}>
+          <View style={styles.jobHeaderLeft}>
+            <View
+              style={[
+                styles.companyIcon,
+                { backgroundColor: theme.colors.primary + '15' },
+              ]}
+            >
+              <Text style={[styles.companyInitial, { color: theme.colors.primary }]}>
+                {job.companyName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+            <View style={styles.jobHeaderInfo}>
+              <Text
+                style={[styles.jobTitle, { color: theme.colors.text }]}
+                numberOfLines={1}
+              >
+                {job.jobTitle}
+              </Text>
+              <Text
+                style={[styles.companyName, { color: theme.colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {job.companyName}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={[
+              styles.employmentTypeBadge,
+              { backgroundColor: theme.colors.primary + '20' },
+            ]}
+          >
+            <Text style={[styles.employmentTypeText, { color: theme.colors.primary }]}>
+              {job.employmentType === 'fullTime'
+                ? 'Full Time'
+                : job.employmentType === 'partTime'
+                ? 'Part Time'
+                : job.employmentType === 'contract'
+                ? 'Contract'
+                : 'Internship'}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.jobDetails}>
+          <View style={styles.jobDetailRow}>
+            <Ionicons name="location-outline" size={16} color={theme.colors.textSecondary} />
+            <Text style={[styles.jobDetailText, { color: theme.colors.textSecondary }]}>
+              {job.location}
+            </Text>
+          </View>
+          {job.salaryRange && (
+            <View style={styles.jobDetailRow}>
+              <Ionicons name="cash-outline" size={16} color={theme.colors.textSecondary} />
+              <Text style={[styles.jobDetailText, { color: theme.colors.textSecondary }]}>
+                {job.salaryRange}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {job.skills && job.skills.length > 0 && (
+          <View style={styles.skillsContainer}>
+            {job.skills.slice(0, 3).map((skill, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.skillChip,
+                  { backgroundColor: theme.colors.backgroundTertiary },
+                ]}
+              >
+                <Text style={[styles.skillText, { color: theme.colors.text }]}>
+                  {skill}
+                </Text>
+              </View>
+            ))}
+            {job.skills.length > 3 && (
+              <Text style={[styles.moreSkills, { color: theme.colors.textSecondary }]}>
+                +{job.skills.length - 3} more
+              </Text>
+            )}
+          </View>
+        )}
+
+        <View style={styles.jobFooter}>
+          <Text style={[styles.postedDate, { color: theme.colors.textSecondary }]}>
+            Posted {new Date(job.createdAt).toLocaleDateString()}
+          </Text>
+          <Ionicons name="chevron-forward" size={20} color={theme.colors.textSecondary} />
+        </View>
+      </Card>
+    </TouchableOpacity>
+  );
+
+  if (loading) {
+    return (
+      <ScreenContainer>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <Text style={[styles.loadingText, { color: theme.colors.text }]}>
+            Loading jobs...
+          </Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Find Jobs</Text>
+          <View style={{ width: 40 }} />
+        </View>
+
+        {/* Search Bar */}
+        <View
+          style={[
+            styles.searchContainer,
+            {
+              backgroundColor: theme.colors.backgroundCard,
+              borderColor: theme.colors.border,
+            },
+          ]}
+        >
+          <Ionicons name="search" size={20} color={theme.colors.textSecondary} />
+          <TextInput
+            style={[styles.searchInput, { color: theme.colors.text }]}
+            placeholder="Search jobs, companies, or skills..."
+            placeholderTextColor={theme.colors.textSecondary}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={20} color={theme.colors.textSecondary} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Employment Type Filter */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filtersContainer}
+        >
+          {employmentTypes.map((type) => (
+            <TouchableOpacity
+              key={type.value}
+              onPress={() => setSelectedType(type.value)}
+              style={[
+                styles.filterChip,
+                {
+                  backgroundColor:
+                    selectedType === type.value
+                      ? theme.colors.primary
+                      : theme.colors.backgroundCard,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.filterChipText,
+                  {
+                    color:
+                      selectedType === type.value
+                        ? '#fff'
+                        : theme.colors.text,
+                  },
+                ]}
+              >
+                {type.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* Results Count */}
+        <Text style={[styles.resultsCount, { color: theme.colors.textSecondary }]}>
+          {filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'} found
+        </Text>
+
+        {/* Jobs List */}
+        {filteredJobs.length > 0 ? (
+          <View style={styles.jobsList}>{filteredJobs.map(renderJobCard)}</View>
+        ) : (
+          <View style={styles.emptyContainer}>
+            <Ionicons name="briefcase-outline" size={64} color={theme.colors.textSecondary} />
+            <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>
+              No jobs found
+            </Text>
+            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+              {searchQuery
+                ? 'Try adjusting your search or filters'
+                : 'Check back later for new opportunities'}
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+    marginTop: 20,
+  },
+  backButton: {
+    padding: 8,
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: 16,
+  },
+  filtersContainer: {
+    marginBottom: 16,
+  },
+  filterChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginRight: 8,
+    borderWidth: 1,
+  },
+  filterChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  resultsCount: {
+    fontSize: 14,
+    marginBottom: 16,
+  },
+  jobsList: {
+    gap: 12,
+  },
+  jobCard: {
+    marginBottom: 12,
+  },
+  jobHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  jobHeaderLeft: {
+    flexDirection: 'row',
+    flex: 1,
+    marginRight: 8,
+  },
+  companyIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  companyInitial: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  jobHeaderInfo: {
+    flex: 1,
+  },
+  jobTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  companyName: {
+    fontSize: 14,
+  },
+  employmentTypeBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  employmentTypeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  jobDetails: {
+    gap: 8,
+    marginBottom: 12,
+  },
+  jobDetailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  jobDetailText: {
+    fontSize: 14,
+  },
+  skillsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  skillChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  skillText: {
+    fontSize: 12,
+  },
+  moreSkills: {
+    fontSize: 12,
+    alignSelf: 'center',
+  },
+  jobFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.05)',
+    paddingTop: 12,
+  },
+  postedDate: {
+    fontSize: 12,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptyText: {
+    fontSize: 14,
+    textAlign: 'center',
+  },
+});
